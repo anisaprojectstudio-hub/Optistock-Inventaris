@@ -1,5 +1,5 @@
-# Object file
-*.o
-
-# Ada Library Information
-*.ali
+node_modules
+.next
+next-env.d.ts
+prisma/dev.db
+prisma/dev.db-journal
