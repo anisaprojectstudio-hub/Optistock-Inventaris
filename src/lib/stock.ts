@@ -1,7 +1,22 @@
 import type { Prisma } from "@prisma/client";
+import { daysUntil } from "./utils";
 
 type Tx = Prisma.TransactionClient;
 const EPS = 1e-9;
+
+type StockLike = {
+  quantity: number;
+  expiryDate: Date | string;
+  batches?: { quantity: number; expiryDate: Date | string }[];
+};
+
+/** Stok yang masih layak dijual; item lama tanpa batch memakai expiry item. */
+export function availableStock(item: StockLike) {
+  if (!item.batches?.length) return daysUntil(item.expiryDate) >= 0 ? item.quantity : 0;
+  return item.batches
+    .filter((batch) => batch.quantity > EPS && daysUntil(batch.expiryDate) >= 0)
+    .reduce((total, batch) => total + batch.quantity, 0);
+}
 
 /** Item lama tanpa batch → buat 1 batch dari stok & expiry yang ada. */
 async function ensureBatches(tx: Tx, itemId: string) {
@@ -22,14 +37,15 @@ export async function syncItem(tx: Tx, itemId: string) {
   });
 }
 
-/** FEFO: kurangi dari batch yang paling cepat kedaluwarsa lebih dulu. */
-export async function consumeFefo(tx: Tx, itemId: string, amount: number) {
+/** FEFO: penjualan melewati batch kedaluwarsa; opname boleh mengurangi stok apa pun. */
+export async function consumeFefo(tx: Tx, itemId: string, amount: number, includeExpired = false) {
   await ensureBatches(tx, itemId);
   let remaining = amount;
-  const batches = await tx.stockBatch.findMany({
+  const allBatches = await tx.stockBatch.findMany({
     where: { itemId, quantity: { gt: EPS } },
     orderBy: { expiryDate: "asc" },
   });
+  const batches = includeExpired ? allBatches : allBatches.filter((b) => daysUntil(b.expiryDate) >= 0);
   for (const b of batches) {
     if (remaining <= EPS) break;
     const take = Math.min(b.quantity, remaining);
@@ -37,6 +53,7 @@ export async function consumeFefo(tx: Tx, itemId: string, amount: number) {
     remaining -= take;
   }
   await syncItem(tx, itemId);
+  return remaining;
 }
 
 export async function addBatch(tx: Tx, itemId: string, quantity: number, expiryDate: Date) {
@@ -55,7 +72,7 @@ export async function setSingleBatch(tx: Tx, itemId: string, quantity: number, e
 /** Penyesuaian stock opname: turun → FEFO, naik → tambah ke batch dengan expiry terjauh. */
 export async function adjustTo(tx: Tx, itemId: string, current: number, actual: number) {
   const diff = actual - current;
-  if (diff < -EPS) return consumeFefo(tx, itemId, -diff);
+  if (diff < -EPS) return consumeFefo(tx, itemId, -diff, true);
   if (diff > EPS) {
     await ensureBatches(tx, itemId);
     const latest = await tx.stockBatch.findFirst({ where: { itemId }, orderBy: { expiryDate: "desc" } });

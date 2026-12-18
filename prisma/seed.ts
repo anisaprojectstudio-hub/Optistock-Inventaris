@@ -1,5 +1,6 @@
 import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcryptjs";
+import { consumeFefo } from "../src/lib/stock";
 
 const prisma = new PrismaClient();
 
@@ -95,16 +96,51 @@ async function main() {
     }
   }
   // ---- Antrean dapur contoh ----
-  const mkOrder = (orderNo: string, status: string, minsAgo: number, orderType: string, note: string | null, items: [string, number][]) =>
-    prisma.order.create({
-      data: {
-        orderNo, status, orderType, note, cashierName: created.kasir.name, userId: created.kasir.id,
-        total: items.reduce((s, [n, q]) => s + (menus.find((m) => m.name === n)?.price ?? 0) * q, 0),
-        createdAt: new Date(Date.now() - minsAgo * 60000),
-        ...(status === "DONE" && { completedAt: new Date(Date.now() - (minsAgo - 4) * 60000), completedBy: created.dapur.name }),
-        items: { create: items.map(([menuName, qty]) => ({ menuName, qty })) },
-      },
+  const mkOrder = (orderNo: string, status: string, minsAgo: number, orderType: string, note: string | null, items: [string, number][]) => {
+    const createdAt = new Date(Date.now() - minsAgo * 60000);
+    return prisma.$transaction(async (tx) => {
+      const order = await tx.order.create({
+        data: {
+          orderNo, status, orderType, note, cashierName: created.kasir.name, userId: created.kasir.id,
+          total: items.reduce((s, [n, q]) => s + (menus.find((m) => m.name === n)?.price ?? 0) * q, 0),
+          createdAt,
+          ...(status === "DONE" && { completedAt: new Date(Date.now() - (minsAgo - 4) * 60000), completedBy: created.dapur.name }),
+          items: { create: items.map(([menuName, qty]) => ({ menuName, qty })) },
+          transactions: {
+            create: items.map(([menuName, qty]) => {
+              const menu = menus.find((m) => m.name === menuName);
+              if (!menu) throw new Error(`Menu demo tidak ditemukan: ${menuName}`);
+              return {
+                menuId: menu.id,
+                menuName: menu.name,
+                userId: created.kasir.id,
+                cashierName: created.kasir.name,
+                qty,
+                unitPrice: menu.price,
+                totalPrice: menu.price * qty,
+                totalCost: menu.cost * qty,
+                createdAt,
+              };
+            }),
+          },
+        },
+      });
+
+      for (const [menuName, qty] of items) {
+        const menu = menus.find((m) => m.name === menuName);
+        if (!menu) throw new Error(`Menu demo tidak ditemukan: ${menuName}`);
+        const fullMenu = await tx.menu.findUniqueOrThrow({
+          where: { id: menu.id },
+          include: { recipes: true },
+        });
+        for (const recipe of fullMenu.recipes) {
+          const remaining = await consumeFefo(tx, recipe.itemId, recipe.amountUsed * qty);
+          if (remaining > 1e-9) throw new Error(`Stok demo tidak cukup untuk ${menuName}`);
+        }
+      }
+      return order;
     });
+  };
   await mkOrder("KS-001", "DONE", 40, "dine-in", null, [["Kopi Susu Gula Aren", 2]]);
   await mkOrder("KS-002", "PENDING", 3, "dine-in", "kurangi gula", [["Kopi Susu Gula Aren", 1], ["Es Cokelat", 1]]);
   await mkOrder("KS-003", "PENDING", 1, "takeaway", "tanpa es", [["Es Cokelat", 2]]);

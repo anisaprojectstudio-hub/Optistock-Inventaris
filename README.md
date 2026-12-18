@@ -19,7 +19,7 @@ Isi `AUTH_SECRET` di `.env` dengan string acak sendiri.
 - **Dasbor**: grafik Penjualan vs Stok Terpakai (Recharts, 7 hari, `GET /api/analytics/weekly`) + panel _Perlu Perhatian_ (`GET /api/alerts`).
 - **POS**: keranjang, Dine-in/Takeaway, catatan pesanan, checkout `POST /api/checkout`; tombol ⚡ jual cepat lama tetap ada.
 - **Dapur** (`/dashboard/dapur`): antrean real-time (polling 3 detik), tombol _Selesai_.
-- **FEFO**: tabel `StockBatch`; pemotongan stok selalu dari batch yang paling cepat kedaluwarsa. Modal _Detail_ bahan menampilkan batch, notifikasi FEFO, dan nilai stok (Owner).
+- **FEFO**: tabel `StockBatch`; penjualan menggunakan stok layak pakai dari batch yang paling cepat kedaluwarsa dan menolak stok kedaluwarsa atau jumlah resep yang tidak mencukupi. Opname tetap dapat mengurangi stok kedaluwarsa. Modal _Detail_ bahan menampilkan batch, notifikasi FEFO, dan nilai stok (Owner).
 - **Opname**: Stok Sistem vs Fisik, selisih otomatis, lokasi gudang + catatan; audit trail di tabel `stock_adjustments`.
 - **Layout**: sidebar hanya ≥1024px, kontainer `max-w-screen-xl`, input 16px, viewport tanpa zoom, tabel → kartu di <768px, keranjang POS bottom sheet (swipe) di bawah 1024px.
 - Opsional: taruh foto di `public/login-hero.jpg` untuk panel kiri halaman login.

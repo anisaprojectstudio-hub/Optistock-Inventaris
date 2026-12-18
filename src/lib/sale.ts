@@ -1,5 +1,5 @@
 import type { Prisma } from "@prisma/client";
-import { consumeFefo } from "./stock";
+import { availableStock, consumeFefo } from "./stock";
 import type { SessionUser } from "./session-core";
 
 type Tx = Prisma.TransactionClient;
@@ -37,27 +37,42 @@ export async function sellOrder(
   const note = opts.note?.trim().slice(0, 200) || null;
 
   const done: { menuId: string; name: string; qty: number; unitPrice: number; cost: number }[] = [];
-  const used = new Map<string, { name: string; amount: number; unit: string }>();
+  const requirements = new Map<string, { name: string; amount: number; unit: string; item: { quantity: number; expiryDate: Date; batches: { quantity: number; expiryDate: Date }[] } }>();
 
   for (const l of lines) {
-    const menu = await tx.menu.findUnique({ where: { id: l.menuId }, include: { recipes: { include: { item: true } } } });
+    const menu = await tx.menu.findUnique({
+      where: { id: l.menuId },
+      include: { recipes: { include: { item: { include: { batches: true } } } } },
+    });
     if (!menu) throw new HttpError(404, "Menu tidak ditemukan");
     if (!menu.recipes.length) throw new HttpError(422, `Menu "${menu.name}" belum punya resep`);
-    const short = menu.recipes.filter((r) => r.item.quantity < r.amountUsed * l.qty - 1e-9);
-    if (short.length) throw new HttpError(409, `Stok tidak cukup untuk ${menu.name}: ${short.map((r) => r.item.name).join(", ")}`);
 
     let cost = 0;
     for (const r of menu.recipes) {
       const amount = r.amountUsed * l.qty;
-      await consumeFefo(tx, r.itemId, amount);
       cost += amount * r.item.costPerUnit;
-      const u = used.get(r.itemId) ?? { name: r.item.name, amount: 0, unit: r.item.unit };
-      u.amount += amount;
-      used.set(r.itemId, u);
+      const required = requirements.get(r.itemId) ?? {
+        name: r.item.name,
+        amount: 0,
+        unit: r.item.unit,
+        item: r.item,
+      };
+      required.amount += amount;
+      requirements.set(r.itemId, required);
     }
     done.push({ menuId: menu.id, name: menu.name, qty: l.qty, unitPrice: menu.price, cost });
   }
 
+  const short = [...requirements.values()].filter((r) => availableStock(r.item) < r.amount - 1e-9);
+  if (short.length)
+    throw new HttpError(409, `Stok tidak cukup: ${short.map((r) => r.name).join(", ")}`);
+
+  for (const [itemId, required] of requirements) {
+    const remaining = await consumeFefo(tx, itemId, required.amount);
+    if (remaining > 1e-9) throw new HttpError(409, `Stok tidak cukup: ${required.name}`);
+  }
+
+  const used = [...requirements.values()].map(({ name, amount, unit }) => ({ name, amount, unit }));
   const total = done.reduce((s, d) => s + d.unitPrice * d.qty, 0);
   const order = await tx.order.create({
     data: {
@@ -79,6 +94,6 @@ export async function sellOrder(
     orderNo: order.orderNo, orderType, paymentMethod, note, total,
     createdAt: order.createdAt.toISOString(), cashier: user.name,
     lines: done.map((d) => ({ name: d.name, qty: d.qty, total: d.unitPrice * d.qty })),
-    deducted: [...used.values()],
+    deducted: used,
   };
 }

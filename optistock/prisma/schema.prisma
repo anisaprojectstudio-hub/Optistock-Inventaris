@@ -1,0 +1,141 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// role: owner | gudang | kasir | dapur
+model User {
+  id           String        @id @default(cuid())
+  username     String        @unique
+  name         String
+  passwordHash String
+  role         String
+  createdAt    DateTime      @default(now())
+  transactions Transaction[]
+  opnameLogs   OpnameLog[]
+}
+
+model Item {
+  id          String      @id @default(cuid())
+  name        String
+  quantity    Float
+  unit        String
+  expiryDate  DateTime
+  minStock    Float       @default(1)
+  costPerUnit Float       @default(0) // harga beli per satuan, hanya terlihat Owner (untuk HPP/laba)
+  recipes     Recipe[]
+  opnameLogs  OpnameLog[]
+  batches     StockBatch[]
+  adjustments StockAdjustment[]
+}
+
+model Menu {
+  id           String        @id @default(cuid())
+  name         String
+  price        Float
+  recipes      Recipe[]
+  transactions Transaction[]
+}
+
+model Recipe {
+  id         String @id @default(cuid())
+  menuId     String
+  itemId     String
+  amountUsed Float
+  menu       Menu   @relation(fields: [menuId], references: [id], onDelete: Cascade)
+  item       Item   @relation(fields: [itemId], references: [id], onDelete: Cascade)
+
+  @@unique([menuId, itemId])
+}
+
+// Snapshot nama/harga/HPP disimpan agar riwayat & laporan tetap benar walau master data berubah.
+model Transaction {
+  id          String   @id @default(cuid())
+  menuId      String?
+  menuName    String
+  userId      String?
+  cashierName String
+  qty         Int      @default(1)
+  unitPrice   Float
+  totalPrice  Float
+  totalCost   Float
+  createdAt   DateTime @default(now())
+  orderId     String?
+  menu        Menu?    @relation(fields: [menuId], references: [id], onDelete: SetNull)
+  user        User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  order       Order?   @relation(fields: [orderId], references: [id], onDelete: SetNull)
+}
+
+model OpnameLog {
+  id          String   @id @default(cuid())
+  itemId      String?
+  itemName    String
+  systemStock Float
+  actualStock Float
+  userId      String?
+  staffName   String
+  note        String?
+  createdAt   DateTime @default(now())
+  item        Item?    @relation(fields: [itemId], references: [id], onDelete: SetNull)
+  user        User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+}
+
+// Batch stok per bahan — dasar penerapan FEFO (First Expired, First Out).
+// Item.quantity & Item.expiryDate tetap ada sebagai total / expiry terdekat (disinkronkan otomatis).
+model StockBatch {
+  id         String   @id @default(cuid())
+  itemId     String
+  quantity   Float
+  expiryDate DateTime
+  createdAt  DateTime @default(now())
+  item       Item     @relation(fields: [itemId], references: [id], onDelete: Cascade)
+}
+
+// Pesanan dari POS yang diteruskan ke layar Dapur. status: PENDING | DONE
+model Order {
+  id            String        @id @default(cuid())
+  orderNo       String        @unique
+  orderType     String        @default("dine-in") // dine-in | takeaway
+  note          String?
+  paymentMethod String        @default("QRIS")
+  total         Float
+  status        String        @default("PENDING")
+  cashierName   String
+  userId        String?
+  createdAt     DateTime      @default(now())
+  completedAt   DateTime?
+  completedBy   String?
+  items         OrderItem[]
+  transactions  Transaction[]
+}
+
+model OrderItem {
+  id       String @id @default(cuid())
+  orderId  String
+  menuName String
+  qty      Int
+  order    Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+}
+
+// Audit trail stock opname (stock_adjustments)
+model StockAdjustment {
+  id          String   @id @default(cuid())
+  itemId      String?
+  itemName    String
+  unit        String
+  systemStock Float
+  actualStock Float
+  difference  Float
+  location    String   @default("Gudang utama")
+  note        String?
+  staffName   String
+  userId      String?
+  createdAt   DateTime @default(now())
+  item        Item?    @relation(fields: [itemId], references: [id], onDelete: SetNull)
+
+  @@map("stock_adjustments")
+}
