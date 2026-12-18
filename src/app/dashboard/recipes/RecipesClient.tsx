@@ -109,18 +109,18 @@ function MenuCard({ menu, items, canEdit, call }: { menu: Menu; items: ItemOpt[]
 
       {canEdit && (
         <form
-          className="flex items-end gap-2"
+          className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-2 sm:flex"
           onSubmit={async (e) => {
             e.preventDefault();
             if (await call("/api/recipes", "POST", { menuId: menu.id, ...line }, "Resep diperbarui")) setLine({ itemId: "", amountUsed: "" });
           }}
         >
-          <select required className="input flex-1" value={line.itemId} onChange={(e) => setLine({ ...line, itemId: e.target.value })}>
+          <select required className="input col-span-2 min-w-0 sm:flex-1" value={line.itemId} onChange={(e) => setLine({ ...line, itemId: e.target.value })}>
             <option value="">Pilih bahan…</option>
             {items.map((i) => <option key={i.id} value={i.id}>{i.name} ({i.unit})</option>)}
           </select>
           <input
-            required type="number" step="any" min="0" placeholder={unit ?? "Jumlah"} className="input !w-24"
+            required type="number" step="any" min="0" placeholder={unit ?? "Jumlah"} className="input min-w-0 !w-auto sm:!w-24"
             value={line.amountUsed} onChange={(e) => setLine({ ...line, amountUsed: e.target.value })}
           />
           <button className="btn-primary" aria-label="Tambah bahan"><Plus size={16} /></button>

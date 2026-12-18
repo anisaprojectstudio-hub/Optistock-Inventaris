@@ -53,7 +53,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
         <Card label="Margin" value={`${margin.toFixed(1)}%`} tone={profit >= 0 ? "ok" : "danger"} />
       </section>
 
-      <div className="card overflow-x-auto !p-0">
+      <div className="card hidden overflow-x-auto !p-0 md:block">
         <table className="w-full min-w-[520px] text-left">
           <thead className="bg-gray-50 text-xs uppercase text-gray-500">
             <tr>
@@ -78,6 +78,41 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
           </tbody>
         </table>
       </div>
+
+      <ul className="space-y-3 md:hidden">
+        {rows.map(([name, r]) => {
+          const itemProfit = r.revenue - r.cost;
+          return (
+            <li key={name} className="card !p-3">
+              <div className="flex items-start justify-between gap-3">
+                <p className="min-w-0 break-words font-semibold">{name}</p>
+                <p className={`shrink-0 text-right font-bold ${itemProfit >= 0 ? "text-emerald-600" : "text-red-600"}`}>
+                  {fmtRp(itemProfit)}
+                </p>
+              </div>
+              <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 border-t border-gray-100 pt-3">
+                <div>
+                  <dt className="text-xs text-gray-500">Terjual</dt>
+                  <dd className="font-semibold">{r.qty}</dd>
+                </div>
+                <div>
+                  <dt className="text-xs text-gray-500">Omzet</dt>
+                  <dd className="font-semibold">{fmtRp(r.revenue)}</dd>
+                </div>
+                <div>
+                  <dt className="text-xs text-gray-500">HPP</dt>
+                  <dd className="font-semibold">{fmtRp(r.cost)}</dd>
+                </div>
+                <div>
+                  <dt className="text-xs text-gray-500">Laba</dt>
+                  <dd className={`font-semibold ${itemProfit >= 0 ? "text-emerald-600" : "text-red-600"}`}>{fmtRp(itemProfit)}</dd>
+                </div>
+              </dl>
+            </li>
+          );
+        })}
+        {!rows.length && <li className="card text-center text-gray-500">Belum ada transaksi pada periode ini.</li>}
+      </ul>
       <p className="text-xs text-gray-500">Laba kotor = omzet − HPP bahan baku. Biaya operasional (gaji, sewa, listrik) belum termasuk.</p>
     </div>
   );

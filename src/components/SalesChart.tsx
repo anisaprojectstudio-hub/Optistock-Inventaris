@@ -29,7 +29,7 @@ export function SalesChart() {
 
   return (
     <section className="card">
-      <div className="mb-3 flex items-center justify-between">
+      <div className="mb-3 flex flex-col items-start gap-1 sm:flex-row sm:items-center sm:justify-between">
         <h2>Penjualan vs Stok Terpakai</h2>
         <span className="text-xs font-semibold text-brand">7 hari terakhir</span>
       </div>
