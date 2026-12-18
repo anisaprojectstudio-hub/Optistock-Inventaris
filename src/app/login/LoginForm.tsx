@@ -53,8 +53,9 @@ export function LoginForm() {
           <h2 className="text-4xl font-bold leading-tight">Stok terkendali.<br />Kopi tetap mengalir.</h2>
           <p className="mt-4 max-w-md text-teal-100">Dari transaksi pertama hingga stok terakhir, kelola operasional kafe dalam satu tempat.</p>
           <div
+            aria-hidden="true"
             className="mt-8 aspect-[16/9] max-w-xl rounded-2xl bg-cover bg-center"
-            style={{ backgroundImage: "url(/login-hero.jpg), linear-gradient(135deg,#0f766e,#164e63 60%,#92400e)" }}
+            style={{ backgroundImage: "url(/login-hero.svg), linear-gradient(135deg,#0f766e,#164e63 60%,#92400e)" }}
           />
         </div>
         <p className="text-xs tracking-wide text-teal-200">OPTISTOCK — SMART INVENTORY, SIMPLIFIED.</p>

@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675" fill="none">
+  <defs>
+    <linearGradient id="background" x1="86" y1="38" x2="1097" y2="651" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#0F766E"/>
+      <stop offset=".58" stop-color="#164E63"/>
+      <stop offset="1" stop-color="#713F24"/>
+    </linearGradient>
+    <linearGradient id="shelf" x1="323" y1="310" x2="855" y2="546" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#D9A36C"/>
+      <stop offset="1" stop-color="#89552F"/>
+    </linearGradient>
+    <linearGradient id="bag" x1="476" y1="346" x2="568" y2="506" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F2D1A5"/>
+      <stop offset="1" stop-color="#C58D55"/>
+    </linearGradient>
+    <linearGradient id="cup" x1="676" y1="359" x2="751" y2="495" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFF8EC"/>
+      <stop offset="1" stop-color="#D9C5A5"/>
+    </linearGradient>
+    <filter id="shadow" x="170" y="106" width="860" height="505" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse">
+      <feGaussianBlur stdDeviation="18"/>
+    </filter>
+  </defs>
+  <path fill="url(#background)" d="M0 0h1200v675H0z"/>
+  <circle cx="1003" cy="145" r="205" fill="#6DD6C3" fill-opacity=".09"/>
+  <circle cx="192" cy="550" r="252" fill="#F2A45D" fill-opacity=".1"/>
+  <path d="M0 524c171-81 276-45 412 0 151 50 267 47 409-9 141-55 244-58 379 7v153H0V524Z" fill="#052F35" fill-opacity=".2"/>
+  <ellipse cx="604" cy="544" rx="340" ry="49" fill="#052B32" fill-opacity=".32" filter="url(#shadow)"/>
+
+  <g opacity=".74" stroke="#B8EEE0" stroke-linecap="round" stroke-width="2">
+    <path d="M133 143h44M155 121v44"/>
+    <path d="M1001 251h32M1017 235v32"/>
+    <path d="M888 116h20M898 106v20"/>
+  </g>
+  <g fill="#D6F6E9" fill-opacity=".72">
+    <circle cx="266" cy="173" r="3"/>
+    <circle cx="942" cy="183" r="3"/>
+    <circle cx="356" cy="250" r="2"/>
+    <circle cx="827" cy="205" r="2"/>
+    <circle cx="1080" cy="340" r="3"/>
+  </g>
+
+  <g>
+    <rect x="328" y="278" width="544" height="267" rx="20" fill="#173E3D" fill-opacity=".55"/>
+    <rect x="346" y="293" width="508" height="12" rx="6" fill="#E9C394"/>
+    <rect x="346" y="416" width="508" height="13" rx="6" fill="url(#shelf)"/>
+    <rect x="346" y="532" width="508" height="13" rx="6" fill="url(#shelf)"/>
+    <rect x="360" y="302" width="13" height="230" rx="6" fill="#C68C56"/>
+    <rect x="827" y="302" width="13" height="230" rx="6" fill="#C68C56"/>
+
+    <g>
+      <rect x="399" y="337" width="54" height="72" rx="10" fill="#D4E8D5"/>
+      <rect x="407" y="327" width="38" height="16" rx="5" fill="#A4C6B3"/>
+      <path d="M416 365c3-7 9-7 12 0 3 6-1 12-6 15-6-3-9-9-6-15Z" fill="#527C5E"/>
+      <rect x="461" y="349" width="55" height="60" rx="10" fill="#E6B876"/>
+      <rect x="469" y="340" width="39" height="14" rx="5" fill="#B9844D"/>
+      <path d="M477 376h23" stroke="#784D32" stroke-linecap="round" stroke-width="3"/>
+      <rect x="524" y="332" width="57" height="77" rx="10" fill="#F0D8B3"/>
+      <rect x="533" y="322" width="39" height="16" rx="5" fill="#C8A57B"/>
+      <path d="M542 361c4-7 10-7 14 0 3 6-1 13-7 16-6-3-10-10-7-16Z" fill="#8C6749"/>
+    </g>
+
+    <g>
+      <path d="M389 469h91l-8 51h-76l-7-51Z" fill="url(#bag)"/>
+      <path d="M400 469v-8c0-6 5-11 11-11h47c6 0 11 5 11 11v8" stroke="#E8C99D" stroke-width="7"/>
+      <path d="M421 488c4-8 13-8 17 0 4 7-1 15-8 18-7-3-13-11-9-18Z" fill="#74513B"/>
+      <path d="M501 483h64l-7 37h-50l-7-37Z" fill="#C98251"/>
+      <path d="M508 483v-7c0-5 4-9 9-9h32c5 0 9 4 9 9v7" stroke="#E2AD78" stroke-width="6"/>
+      <path d="M521 496h24" stroke="#F3D1A5" stroke-linecap="round" stroke-width="3"/>
+      <path d="M581 465h81l-8 55h-66l-7-55Z" fill="#D9B18A"/>
+      <path d="M592 465v-7c0-6 5-10 10-10h39c6 0 10 4 10 10v7" stroke="#EBCDAA" stroke-width="7"/>
+      <path d="M608 489c3-7 10-7 13 0 3 6-1 12-6 14-6-2-10-8-7-14Z" fill="#806047"/>
+    </g>
+
+    <g>
+      <path d="M687 359h62l-8 49h-46l-8-49Z" fill="url(#cup)"/>
+      <path d="M682 352h72v13h-72z" fill="#F7EBD9"/>
+      <path d="M750 367h10c9 0 14 6 14 15s-6 15-15 15h-9" stroke="#E6D2B6" stroke-width="7"/>
+      <path d="M711 374c-9-12 8-14 1-27m16 27c-8-11 8-14 1-25" stroke="#F0DCC2" stroke-linecap="round" stroke-width="4"/>
+      <path d="M682 408h72l-10 87h-51l-11-87Z" fill="url(#cup)"/>
+      <path d="M677 402h82v14h-82z" fill="#FFF8EC"/>
+      <path d="M692 438h53" stroke="#9D7350" stroke-linecap="round" stroke-width="4"/>
+      <path d="M702 454h34" stroke="#C49A6D" stroke-linecap="round" stroke-width="3"/>
+    </g>
+    <g fill="#8E633E">
+      <rect x="775" y="464" width="37" height="56" rx="7" fill="#A56F44"/>
+      <path d="M784 464v-7c0-5 4-9 9-9h2c5 0 9 4 9 9v7" stroke="#D3A274" stroke-width="6"/>
+      <path d="M785 482h17" stroke="#E9C498" stroke-linecap="round" stroke-width="3"/>
+      <path d="M780 493h26" stroke="#D8AB7F" stroke-linecap="round" stroke-width="2"/>
+    </g>
+  </g>
+
+  <g transform="rotate(-5 296 266)">
+    <rect x="192" y="202" width="205" height="112" rx="17" fill="#F6FAF4" fill-opacity=".96"/>
+    <rect x="208" y="219" width="34" height="34" rx="11" fill="#D9F0E7"/>
+    <path d="M217 229h16v15h-16zM214 232h22" stroke="#168477" stroke-linejoin="round" stroke-width="2"/>
+    <text x="253" y="236" fill="#52716D" font-family="Arial,sans-serif" font-size="12" font-weight="600">STOK TERPANTAU</text>
+    <text x="208" y="280" fill="#173E3D" font-family="Arial,sans-serif" font-size="25" font-weight="700">Semua aman</text>
+    <circle cx="218" cy="296" r="4" fill="#33A985"/>
+    <text x="229" y="300" fill="#65817C" font-family="Arial,sans-serif" font-size="11">Bahan selalu siap</text>
+  </g>
+
+  <g transform="rotate(5 898 393)">
+    <rect x="819" y="341" width="183" height="87" rx="16" fill="#F7F9F4" fill-opacity=".96"/>
+    <circle cx="845" cy="367" r="11" fill="#F6E6CE"/>
+    <path d="M842 367h6m-3-3v6" stroke="#B7793E" stroke-linecap="round" stroke-width="2"/>
+    <text x="866" y="371" fill="#69817A" font-family="Arial,sans-serif" font-size="11" font-weight="600">INVENTORI KAFE</text>
+    <text x="839" y="404" fill="#183F3D" font-family="Arial,sans-serif" font-size="18" font-weight="700">Rapi &amp; terkendali</text>
+    <path d="M972 359v50" stroke="#E5ECE5" stroke-width="1"/>
+    <path d="m980 387 6-7 5 4 7-12" stroke="#2B9A7D" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/>
+  </g>
+
+  <g>
+    <circle cx="603" cy="223" r="34" fill="#F4F2E6" fill-opacity=".96"/>
+    <path d="M588 218h30l-3 19h-24l-3-19Z" fill="#B97748"/>
+    <path d="M586 215h34v6h-34z" fill="#E0B17C"/>
+    <path d="M596 212c-4-7 5-8 2-14m9 14c-4-7 5-8 2-14" stroke="#FFFFFF" stroke-linecap="round" stroke-width="2.5"/>
+  </g>
+</svg>
